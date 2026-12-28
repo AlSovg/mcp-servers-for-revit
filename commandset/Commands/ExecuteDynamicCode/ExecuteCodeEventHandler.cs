@@ -120,6 +120,9 @@ namespace AIGeneratedCode
             // 添加必要的程序集引用（引用所有已加载的程序集）
             var references = AppDomain.CurrentDomain.GetAssemblies()
                 .Where(a => !a.IsDynamic && !string.IsNullOrEmpty(a.Location))
+                // 同名程序集可能被不同插件重复加载，Roslyn 不允许重复引用
+                .GroupBy(a => a.GetName().Name)
+                .Select(g => g.First())
                 .Select(a => MetadataReference.CreateFromFile(a.Location))
                 .Cast<MetadataReference>()
                 .ToList();
